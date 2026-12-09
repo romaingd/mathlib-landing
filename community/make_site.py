@@ -639,65 +639,63 @@ def format_date_range(event):
 #     e.date_range = format_date_range(e)
 
 
-# TODO: uncomment this if/when a list of projects is moved over
-# @dataclass
-# class Project:
-#     name: str
-#     organization: str
-#     description: str
-#     maintainers: List[str]
-#     stars: int
-#     url: str
+@dataclass
+class Project:
+    name: str
+    organization: str
+    description: str
+    maintainers: List[str]
+    stars: int
+    url: str
 
-# if DOWNLOAD:
-#     download(
-#         'https://leanprover-contrib.github.io/leanprover-contrib/projects/projects.yml',
-#         DATA/'projects_3.yaml')
-#     with (DATA/'projects_3.yaml').open('r', encoding='utf-8') as h_file:
-#         oprojects_3 = yaml.safe_load(h_file)
-#     pkl_dump('oprojects_3', oprojects_3)
-# else:
-#     oprojects_3 = pkl_load('oprojects_3', [])
-
-
-# projects_3 = []
-# if DOWNLOAD:
-#     for name, project in oprojects_3.items():
-#         if project.get('display', True):
-#             github_repo = github.get_repo(project['organization'] + '/' + name)
-#             stars = github_repo.stargazers_count
-#             descr = render_markdown(project['description'])
-#             projects_3.append(Project(name, project['organization'], descr, project['maintainers'], stars, github_repo.html_url))
-#     projects_3.sort(key = lambda p: p.stars, reverse=True)
-#     pkl_dump('projects_3', projects_3)
-# else:
-#     projects_3 = pkl_load('projects_3', [])
-
-# if DOWNLOAD:
-#     download(
-#         'https://raw.githubusercontent.com/leanprover-community/mathlib4/refs/heads/master/scripts/downstream_repos.yml',
-#         DATA/'projects_4.yaml')
-#     with (DATA/'projects_4.yaml').open('r', encoding='utf-8') as h_file:
-#         oprojects_4 = yaml.safe_load(h_file)
-#     pkl_dump('oprojects_4', oprojects_4)
-# else:
-#     oprojects_4 = pkl_load('oprojects_4', [])
+if DOWNLOAD:
+    download(
+        'https://leanprover-contrib.github.io/leanprover-contrib/projects/projects.yml',
+        DATA/'projects_3.yaml')
+    with (DATA/'projects_3.yaml').open('r', encoding='utf-8') as h_file:
+        oprojects_3 = yaml.safe_load(h_file)
+    pkl_dump('oprojects_3', oprojects_3)
+else:
+    oprojects_3 = pkl_load('oprojects_3', [])
 
 
-# projects_4 = []
-# if DOWNLOAD:
-#     for project in oprojects_4:
-#         repo_path = urlparse(project['github']).path[1:] # Cut off first '/'
-#         github_repo = github.get_repo(repo_path)
-#         name = project['name']
-#         stars = github_repo.stargazers_count
-#         descr = render_markdown(github_repo.description) if github_repo.description is not None else None
-#         projects_4.append(Project(name, github_repo.owner.login, descr, None, stars, github_repo.html_url))
-#     projects_4.sort(key = lambda p: p.stars, reverse=True)
-#     pkl_dump('projects_4', projects_4)
-# else:
-#     projects_4 = pkl_load('projects_4', [])
+projects_3 = []
+if DOWNLOAD:
+    for name, project in oprojects_3.items():
+        if project.get('display', True):
+            github_repo = github.get_repo(project['organization'] + '/' + name)
+            stars = github_repo.stargazers_count
+            descr = render_markdown(project['description'])
+            projects_3.append(Project(name, project['organization'], descr, project['maintainers'], stars, github_repo.html_url))
+    projects_3.sort(key = lambda p: p.stars, reverse=True)
+    pkl_dump('projects_3', projects_3)
+else:
+    projects_3 = pkl_load('projects_3', [])
 
+# This file lives in this repository (community/data/downstream_repos.yaml):
+# it was moved here from mathlib4's scripts/downstream_repos.yml, which the
+# original site downloaded at build time.
+if DOWNLOAD:
+    with (DATA/'downstream_repos.yaml').open('r', encoding='utf-8') as h_file:
+        oprojects_4 = yaml.safe_load(h_file)
+    pkl_dump('oprojects_4', oprojects_4)
+else:
+    oprojects_4 = pkl_load('oprojects_4', [])
+
+
+projects_4 = []
+if DOWNLOAD:
+    for project in oprojects_4:
+        repo_path = urlparse(project['github']).path[1:] # Cut off first '/'
+        github_repo = github.get_repo(repo_path)
+        name = project['name']
+        stars = github_repo.stargazers_count
+        descr = render_markdown(github_repo.description) if github_repo.description is not None else None
+        projects_4.append(Project(name, github_repo.owner.login, descr, None, stars, github_repo.html_url))
+    projects_4.sort(key = lambda p: p.stars, reverse=True)
+    pkl_dump('projects_4', projects_4)
+else:
+    projects_4 = pkl_load('projects_4', [])
 if DOWNLOAD:
     # We used to use this count but it didn't include mathlib3 contributors
     # num_contrib = github.get_repo('leanprover-community/mathlib4').get_contributors(anon=True).totalCount
@@ -997,7 +995,7 @@ def render_site(target: Path, base_url: str, edit_base: str = DEFAULT_EDIT_BASE,
                 ('undergrad_todo.html', {'overviews': undergrad_overviews}),
                 ('mathlib_stats.html', {'num_defns': num_defns, 'num_thms': num_thms, 'num_contrib': num_contrib}),
                 # TODO: uncomment these if/when the corresponding page is moved over
-                # ('lean_projects.html', {'projects_3': projects_3, 'projects_4': projects_4}),
+                ('lean_projects.html', {'projects_3': projects_3, 'projects_4': projects_4}),
                 # ('events.html', {'old_events': old_events, 'new_events': new_events}),
                 # ('teaching/courses.html', {'courses': courses, 'tags': courses_tags}),
                 # ('teams.html', {'introduction': read_md('teams_intro.md'), 'teams': teams}),

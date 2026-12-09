@@ -12,11 +12,12 @@ See [MIGRATION-CHECKLIST.md](./MIGRATION-CHECKLIST.md) for a list of pages and t
 Currently both sites serve most of the migrated pages. The other site is replacing its copies with redirects here in batches, starting with the eleven pages that no open PR there touches, in [leanprover-community.github.io#940](https://github.com/leanprover-community/leanprover-community.github.io/pull/940), and the style guide and naming conventions in [leanprover-community.github.io#920](https://github.com/leanprover-community/leanprover-community.github.io/pull/920).
 The other pages will follow once the open PRs that edit them there are dealt with.
 
-`community/` is a copy of the LPC repository's `lean4` branch, last synced at `837dbf67`, with these deliberate exceptions:
+`community/` is a copy of the LPC repository's `lean4` branch, last synced at `da096d14b`, with these deliberate exceptions:
 
 - `.github/` is not copied, and neither is `deploy.sh`.
 - `README.md` is this repository's, not LPC's, and `robots.txt` and `opensearch.xml` are deleted: `build.sh` writes the former, and the latter pointed browser search at a Lean 3 endpoint that 404s.
 - The templates and data files for pages that were not migrated are deleted, and `make_site.py` has the code that reads them commented out.
+- `templates/lean_projects.html` and `data/downstream_repos.yaml` are this repository's, not LPC's: the list of open-source projects using Mathlib moved here from mathlib4's `scripts/downstream_repos.yml`, which LPC's site used to download at build time and which `make_site.py` now reads locally instead.
 - `data/menus.yaml` links to the unmigrated pages by absolute URL, and so do the pages that were migrated.
 - `LICENSE` has been copied to the root of this repository, and `templates/cite.md` points there rather than to the other repository's copy.
 - The site is named "Mathlib" rather than "Lean community" in `templates/_base.html`, and the front page is currently a placeholder where references to Lean have been replaced with mathlib: `templates/index.html` has no community logo, and `data/presentation.md` has its own heading and opening paragraph.
@@ -25,7 +26,7 @@ Re-syncing is not a plain overwrite any more, because that would restore the del
 The following commands apply the upstream diff instead, from the root of this repository with an up-to-date checkout of that one next to it:
 
 ```
-up=../leanprover-community.github.io base=837dbf67
+up=../leanprover-community.github.io base=da096d14b
 # Files upstream added, deleted or renamed: these are left for you to decide on.
 git -C "$up" diff --name-status --diff-filter=m "$base"..lean4 -- . ':!.github' ':!deploy.sh'
 # Upstream's changes to the files that exist here, except pages that became redirects to here.
