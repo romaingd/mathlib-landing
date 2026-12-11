@@ -642,35 +642,9 @@ def format_date_range(event):
 @dataclass
 class Project:
     name: str
-    organization: str
     description: str
-    maintainers: List[str]
     stars: int
     url: str
-
-if DOWNLOAD:
-    download(
-        'https://leanprover-contrib.github.io/leanprover-contrib/projects/projects.yml',
-        DATA/'projects_3.yaml')
-    with (DATA/'projects_3.yaml').open('r', encoding='utf-8') as h_file:
-        oprojects_3 = yaml.safe_load(h_file)
-    pkl_dump('oprojects_3', oprojects_3)
-else:
-    oprojects_3 = pkl_load('oprojects_3', [])
-
-
-projects_3 = []
-if DOWNLOAD:
-    for name, project in oprojects_3.items():
-        if project.get('display', True):
-            github_repo = github.get_repo(project['organization'] + '/' + name)
-            stars = github_repo.stargazers_count
-            descr = render_markdown(project['description'])
-            projects_3.append(Project(name, project['organization'], descr, project['maintainers'], stars, github_repo.html_url))
-    projects_3.sort(key = lambda p: p.stars, reverse=True)
-    pkl_dump('projects_3', projects_3)
-else:
-    projects_3 = pkl_load('projects_3', [])
 
 # This file lives in this repository (data/downstream_repos.yaml): it was moved
 # here from mathlib4's scripts/downstream_repos.yml, which the original site
@@ -678,38 +652,38 @@ else:
 # unconditionally: a NODOWNLOAD build still lists every project, and only the
 # GitHub metadata below is missing until a build fetches and caches it.
 with (DATA/'downstream_repos.yaml').open('r', encoding='utf-8') as h_file:
-    oprojects_4 = yaml.safe_load(h_file)
+    downstream_repos = yaml.safe_load(h_file)
 
 
 if DOWNLOAD:
     github_info = {}
-    for project in oprojects_4:
-        repo_path = urlparse(project['github']).path[1:] # Cut off first '/'
+    for repo in downstream_repos:
+        repo_path = urlparse(repo['github']).path[1:] # Cut off first '/'
         github_repo = github.get_repo(repo_path)
         github_info[repo_path] = {'stars': github_repo.stargazers_count,
                                   'description': github_repo.description,
                                   'url': github_repo.html_url}
-    pkl_dump('github_info_4', github_info)
+    pkl_dump('projects_github_info', github_info)
 else:
-    github_info = pkl_load('github_info_4', {})
+    github_info = pkl_load('projects_github_info', {})
 
 
-projects_4 = []
-for project in oprojects_4:
-    repo_path = urlparse(project['github']).path[1:] # Cut off first '/'
+# The Lean 3 projects that the original site lists under 'historical interest'
+# are not here: this site is about Mathlib, and they predate it.
+projects = []
+for repo in downstream_repos:
+    repo_path = urlparse(repo['github']).path[1:] # Cut off first '/'
     info = github_info.get(repo_path, {})
     # Anything the GitHub API did not tell us is left empty for the template to
     # omit: the star count in particular is unknown, not zero.
     descr = info.get('description')
-    projects_4.append(Project(
-        project['name'],
-        repo_path.split('/')[0],
+    projects.append(Project(
+        repo['name'],
         render_markdown(descr) if descr is not None else None,
-        None,
         info.get('stars'),
-        info.get('url', project['github'])))
+        info.get('url', repo['github'])))
 # Most-starred first, with the projects whose star count is unknown last.
-projects_4.sort(key = lambda p: (p.stars is None, -(p.stars or 0), p.name))
+projects.sort(key = lambda p: (p.stars is None, -(p.stars or 0), p.name))
 
 
 if DOWNLOAD:
@@ -1011,7 +985,7 @@ def render_site(target: Path, base_url: str, edit_base: str = DEFAULT_EDIT_BASE,
                 ('undergrad_todo.html', {'overviews': undergrad_overviews}),
                 ('mathlib_stats.html', {'num_defns': num_defns, 'num_thms': num_thms, 'num_contrib': num_contrib}),
                 # TODO: uncomment these if/when the corresponding page is moved over
-                ('lean_projects.html', {'projects_3': projects_3, 'projects_4': projects_4}),
+                ('lean_projects.html', {'projects': projects}),
                 # ('events.html', {'old_events': old_events, 'new_events': new_events}),
                 # ('teaching/courses.html', {'courses': courses, 'tags': courses_tags}),
                 # ('teams.html', {'introduction': read_md('teams_intro.md'), 'teams': teams}),
