@@ -44,10 +44,12 @@ in the mathlib-landing repository.
             {% endfor %}
           </h6>
         {% endif %}
+        {% if project.description %}
         <p class="card-text">{{ project.description }}</p>
+        {% endif %}
         </div>
             <div class="card-footer text-right bg-white">
-              <small><a href="{{ project.url }}" class="card-link">View on GitHub</a> (★ {{ project.stars }})</small>
+              <small><a href="{{ project.url }}" class="card-link">View on GitHub</a>{% if project.stars is not none %} (★ {{ project.stars }}){% endif %}</small>
             </div>
       </div>
       </div>
