@@ -111,7 +111,9 @@ Do not move (these are just redirects)
 
 - [x] `papers.html`
 - [x] `cite.html`
-- [ ] `lean_projects.html`
+- [x] `lean_projects.html` — retitled "Projects using Mathlib"; the Lean 3
+  projects that the other site lists as of historical interest are dropped,
+  and with them the build-time download that fed them
 
 ## Site files
 
@@ -128,7 +130,7 @@ Most of these links cross a group boundary; the rest are second parents inside o
 group. Each breaks if the target moves and the source does not.
 
 - `index.html` → `meet.html`, `contribute/index.html`, `mathlib_stats.html`,
-  `mathlib-overview.html`, `lean_projects.html`, `papers.html`, `learn.html`
+  `mathlib-overview.html`, `papers.html`, `learn.html`
 - `documentation.html` → `contribute/index.html`,
   `contribute/how-to-contribute.html`, `contribute/style.html`,
   `contribute/naming.html`, `contribute/doc.html`, `contribute/commit.html`,
@@ -180,7 +182,10 @@ Pages that must move together, or duplicate a build-time download.
 - `teams.yaml` + `people.yaml` + GitHub API — `teams.html`, `teams/admin.html`,
   `teams/maintainers.html`, `teams/reviewers.html`, `teams/ci.html`,
   `teams/moderation.html`, `teams/coc.html`, `teams/site.html`
-- GitHub API star counts — `lean_projects.html`
+- GitHub API star counts and descriptions — `lean_projects.html` (the list of
+  projects itself is no longer a build-time download: it lives here as
+  `community/data/downstream_repos.yaml`, moved from mathlib4's
+  `scripts/downstream_repos.yml`)
 - `MAP_ZULIP_EMAIL` + `MAP_ZULIP_KEY` — `meet.html` (the scrape is commented
   out in `make_site.py`; neither is configured, and the bot to use is undecided)
 - `QUEUEBOARD_REVIEWER_INTERESTS_API_URL` — `teams/reviewers.html`

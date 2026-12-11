@@ -17,6 +17,7 @@ The other pages will follow once the open PRs that edit them there are dealt wit
 - `.github/` is not copied, and neither is `deploy.sh`.
 - `README.md` is this repository's, not LPC's, and `robots.txt` and `opensearch.xml` are deleted: `build.sh` writes the former, and the latter pointed browser search at a Lean 3 endpoint that 404s.
 - The templates and data files for pages that were not migrated are deleted, and `make_site.py` has the code that reads them commented out.
+- `templates/lean_projects.html` and `data/downstream_repos.yaml` are this repository's, not LPC's: the page is "Projects using Mathlib" and the list of projects using Mathlib moved here from mathlib4's `scripts/downstream_repos.yml`, which LPC's site used to download at build time and which `make_site.py` now reads locally instead. The Lean 3 projects that LPC's page lists as being of historical interest are dropped, and so is the build-time download of `leanprover-contrib`'s `projects.yml` that fed them.
 - `data/menus.yaml` links to the unmigrated pages by absolute URL, and so do the pages that were migrated.
 - `LICENSE` has been copied to the root of this repository, and `templates/cite.md` points there rather than to the other repository's copy.
 - The site is named "Mathlib" rather than "Lean community" in `templates/_base.html`, and the front page is currently a placeholder where references to Lean have been replaced with mathlib: `templates/index.html` has no community logo, and `data/presentation.md` has its own heading and opening paragraph.
